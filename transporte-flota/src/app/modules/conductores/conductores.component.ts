@@ -17,13 +17,15 @@ import { Conductor, Vehiculo } from '../../core/models/fleet.models';
 export class ConductoresComponent implements OnInit {
   filtroBusqueda$ = new BehaviorSubject<string>('');
   conductoresFiltrados$!: Observable<Conductor[]>;
-  
+
   // Variables para el Modal de Asignación
   conductorSeleccionado: Conductor | null = null;
   vehiculoSeleccionadoId: number | null = null;
   mensajeAsignacion: string = '';
   procesandoAsignacion = false;
   vehiculos$!: Observable<Vehiculo[]>;
+  vehiculosDisponibles: Vehiculo[] = [];
+  cargandoDisponibles = false;
 
   // Para el Detail View (Ojo)
   conductorDetalle: Conductor | null = null;
@@ -35,13 +37,13 @@ export class ConductoresComponent implements OnInit {
     private modalService: ModalService,
     private usuarioService: UsuarioService,
     public authService: AuthService
-  ) {}
+  ) { }
 
   cargando = false;
   procesandoId: number | null = null;
   filtroTexto = '';
   conductoresSubject = new BehaviorSubject<Conductor[]>([]);
-  
+
   currentPage: number = 0;
   totalPages: number = 1;
   pageSize: number = 10;
@@ -52,7 +54,7 @@ export class ConductoresComponent implements OnInit {
   filtroNombre: string = '';
 
   ngOnInit(): void {
-    this.vehiculos$ = this.vehiculoService.obtenerVehiculos();
+    this.vehiculos$ = this.vehiculoService.obtenerVehiculos(0, 1000);
     this.cargarConductores();
 
     // Filtro reactivo local (se mantiene por si acaso)
@@ -63,8 +65,8 @@ export class ConductoresComponent implements OnInit {
       map(([conductores, texto]) => {
         if (!texto) return conductores;
         const term = texto.toLowerCase();
-        return conductores.filter(c => 
-          (c.cedula || '').toLowerCase().includes(term) || 
+        return conductores.filter(c =>
+          (c.cedula || '').toLowerCase().includes(term) ||
           (c.fichaNumerica || '').toLowerCase().includes(term) ||
           (c.nombre || '').toLowerCase().includes(term)
         );
@@ -94,7 +96,7 @@ export class ConductoresComponent implements OnInit {
         this.totalPages = usuariosRes.totalPages;
         this.totalElements = usuariosRes.totalElements;
         const usuarios = usuariosRes.content || usuariosRes;
-        
+
         // Mapear los usuarios con cargo CONDUCTOR a la interfaz Conductor
         const vehiculosData = (vehiculos as any).content || vehiculos || [];
         const vehArray = Array.isArray(vehiculosData) ? vehiculosData : [];
@@ -122,6 +124,12 @@ export class ConductoresComponent implements OnInit {
           });
 
         this.conductoresSubject.next(conductoresMap);
+        if (this.conductorDetalle) {
+          const actualizado = conductoresMap.find(c => c.id === this.conductorDetalle!.id);
+          if (actualizado) {
+            this.conductorDetalle = actualizado;
+          }
+        }
         this.cargando = false;
       },
       error: (err) => {
@@ -159,6 +167,22 @@ export class ConductoresComponent implements OnInit {
     this.conductorSeleccionado = conductor;
     this.vehiculoSeleccionadoId = conductor.vehiculoAsignadoId ?? null;
     this.mensajeAsignacion = '';
+    this.cargarVehiculosDisponibles();
+  }
+
+  cargarVehiculosDisponibles(): void {
+    this.cargandoDisponibles = true;
+    this.vehiculosDisponibles = [];
+    this.vehiculoService.obtenerVehiculosDisponibles().subscribe({
+      next: (vehiculos) => {
+        this.vehiculosDisponibles = vehiculos || [];
+        this.cargandoDisponibles = false;
+      },
+      error: (err) => {
+        console.error('Error al cargar vehículos disponibles:', err);
+        this.cargandoDisponibles = false;
+      }
+    });
   }
 
   cerrarAsignacion(): void {
@@ -172,7 +196,7 @@ export class ConductoresComponent implements OnInit {
       this.mensajeAsignacion = '';
       // Usamos la función del servicio pasándole la ficha del conductor seleccionado
       this.flotaService.asignarUnidad(
-        Number(this.vehiculoSeleccionadoId), 
+        Number(this.vehiculoSeleccionadoId),
         this.conductorSeleccionado.fichaNumerica || ''
       ).subscribe({
         next: (res) => {
@@ -197,7 +221,7 @@ export class ConductoresComponent implements OnInit {
     const confirmado = await this.modalService.showConfirm(
       `¿Estás seguro de que deseas desvincular la unidad de ${conductor.nombre}?`
     );
-    
+
     if (confirmado) {
       this.procesandoId = conductor.id;
       this.flotaService.desvincularUnidad(conductor.id).subscribe({
@@ -219,7 +243,7 @@ export class ConductoresComponent implements OnInit {
     const confirmado = await this.modalService.showConfirm(
       `¿Estás seguro de que deseas desactivar a ${nombre}? Esta acción inhabilitará su acceso al sistema y lo desvinculará de cualquier unidad asignada.`
     );
-    
+
     if (confirmado) {
       this.procesandoId = id;
       this.usuarioService.rechazarUsuario(id).subscribe({
@@ -241,7 +265,7 @@ export class ConductoresComponent implements OnInit {
     const confirmado = await this.modalService.showConfirm(
       `¿Estás seguro de que deseas activar a ${nombre}? Esta acción rehabilitará su acceso al sistema.`
     );
-    
+
     if (confirmado) {
       this.procesandoId = id;
       this.usuarioService.aprobarUsuario(id).subscribe({

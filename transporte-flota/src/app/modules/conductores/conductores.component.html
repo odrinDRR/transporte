@@ -46,7 +46,9 @@
           <td>
             <div class="d-flex flex-column align-items-center">
               <div class="position-relative mb-2" style="width: 45px; height: 45px;">
-                <div *ngIf="!$any(c)['_imgLoaded']" class="spinner-border spinner-border-sm text-secondary position-absolute top-50 start-50 translate-middle" role="status"></div>
+                <div *ngIf="!$any(c)['_imgLoaded']"
+                  class="spinner-border spinner-border-sm text-secondary position-absolute top-50 start-50 translate-middle"
+                  role="status"></div>
                 <img [src]="c.fotoUrl || 'assets/images/default-avatar.png'"
                   class="rounded-circle border border-secondary" width="45" height="45" style="object-fit: cover;"
                   alt="Foto" (load)="$any(c)['_imgLoaded']=true" [hidden]="!$any(c)['_imgLoaded']">
@@ -71,17 +73,15 @@
         </tr>
         <!-- Estado vacío -->
         <tr *ngIf="(conductoresFiltrados$ | async)?.length === 0">
-          <td app-empty-state colspan="3" titulo="No hay conductores registrados" mensaje="El directorio de conductores se encuentra vacío."></td>
+          <td app-empty-state colspan="3" titulo="No hay conductores registrados"
+            mensaje="El directorio de conductores se encuentra vacío."></td>
         </tr>
       </tbody>
     </table>
   </div>
 
   <div *ngIf="!cargando && !conductorDetalle">
-    <app-paginador 
-      [currentPage]="currentPage" 
-      [totalPages]="totalPages" 
-      [totalElements]="totalElements" 
+    <app-paginador [currentPage]="currentPage" [totalPages]="totalPages" [totalElements]="totalElements"
       (pageChange)="cambiarPagina($event)">
     </app-paginador>
   </div>
@@ -100,16 +100,21 @@
     <div class="row g-4">
       <div class="col-12 col-md-4 text-center">
         <div class="position-relative d-inline-block mb-3" style="width: 120px; height: 120px;">
-          <div *ngIf="!$any(conductorDetalle)['_imgLoaded']" class="spinner-border text-secondary position-absolute top-50 start-50 translate-middle" role="status"></div>
+          <div *ngIf="!$any(conductorDetalle)['_imgLoaded']"
+            class="spinner-border text-secondary position-absolute top-50 start-50 translate-middle" role="status">
+          </div>
           <img [src]="conductorDetalle.fotoUrl || 'assets/images/default-avatar.png'"
             class="rounded-circle border border-secondary shadow-lg" width="120" height="120" style="object-fit: cover;"
-            alt="Foto" (load)="$any(conductorDetalle)['_imgLoaded']=true" [hidden]="!$any(conductorDetalle)['_imgLoaded']">
+            alt="Foto" (load)="$any(conductorDetalle)['_imgLoaded']=true"
+            [hidden]="!$any(conductorDetalle)['_imgLoaded']">
         </div>
         <h4 class="text-white fw-bold mb-1">{{ conductorDetalle.nombre }}</h4>
         <span class="badge bg-secondary mb-2">Ficha: {{ conductorDetalle.fichaNumerica }}</span>
         <div>
-          <span class="badge bg-success" *ngIf="conductorDetalle.estado === 'ACTIVO'"><i class="bi bi-check-circle me-1"></i> ACTIVO</span>
-          <span class="badge bg-danger" *ngIf="conductorDetalle.estado === 'INACTIVO'"><i class="bi bi-x-circle me-1"></i> INACTIVO</span>
+          <span class="badge bg-success" *ngIf="conductorDetalle.estado === 'ACTIVO'"><i
+              class="bi bi-check-circle me-1"></i> ACTIVO</span>
+          <span class="badge bg-danger" *ngIf="conductorDetalle.estado === 'INACTIVO'"><i
+              class="bi bi-x-circle me-1"></i> INACTIVO</span>
         </div>
       </div>
 
@@ -129,7 +134,8 @@
               <span class="badge bg-primary" *ngIf="conductorDetalle.vehiculoAsignadoId">
                 {{ obtenerPlacaAsignada(conductorDetalle.vehiculoAsignadoId, vehiculos) }}
               </span>
-              <span class="badge bg-dark border border-warning text-warning" *ngIf="!conductorDetalle.vehiculoAsignadoId">
+              <span class="badge bg-dark border border-warning text-warning"
+                *ngIf="!conductorDetalle.vehiculoAsignadoId">
                 Sin Unidad
               </span>
             </h6>
@@ -137,43 +143,53 @@
           <div class="col-12">
             <p class="text-custom-muted small mb-2">Documentos</p>
             <div class="d-flex flex-wrap gap-2">
-              <a *ngIf="conductorDetalle.urlLicencia" [href]="conductorDetalle.urlLicencia" target="_blank" class="badge bg-dark border border-info text-info text-decoration-none p-2" title="Ver Licencia">
-                <i class="bi bi-person-vcard"></i> Licencia (Vence: {{ conductorDetalle.fechaVencimientoLicencia | date:'dd/MM/yy' }})
+              <a *ngIf="conductorDetalle.urlLicencia" [href]="conductorDetalle.urlLicencia" target="_blank"
+                class="badge bg-dark border border-info text-info text-decoration-none p-2" title="Ver Licencia">
+                <i class="bi bi-person-vcard"></i> Licencia (Vence: {{ conductorDetalle.fechaVencimientoLicencia |
+                date:'dd/MM/yy' }})
               </a>
-              <a *ngIf="conductorDetalle.urlCertificadoMedico" [href]="conductorDetalle.urlCertificadoMedico" target="_blank" class="badge bg-dark border border-primary text-primary text-decoration-none p-2" title="Ver Certificado Médico">
-                <i class="bi bi-file-medical"></i> C. Médico (Vence: {{ conductorDetalle.fechaVencimientoCertificadoMedico | date:'dd/MM/yy' }})
+              <a *ngIf="conductorDetalle.urlCertificadoMedico" [href]="conductorDetalle.urlCertificadoMedico"
+                target="_blank" class="badge bg-dark border border-primary text-primary text-decoration-none p-2"
+                title="Ver Certificado Médico">
+                <i class="bi bi-file-medical"></i> C. Médico (Vence: {{
+                conductorDetalle.fechaVencimientoCertificadoMedico | date:'dd/MM/yy' }})
               </a>
-              <span *ngIf="!conductorDetalle.urlLicencia && !conductorDetalle.urlCertificadoMedico" class="text-custom-muted small">Sin documentos</span>
+              <span *ngIf="!conductorDetalle.urlLicencia && !conductorDetalle.urlCertificadoMedico"
+                class="text-custom-muted small">Sin documentos</span>
             </div>
           </div>
           <div class="col-12" *ngIf="flotaService.puedeRegistrarOAsignar()">
             <p class="text-custom-muted small mb-2 mt-2 border-top border-secondary pt-3">Acciones Disponibles</p>
             <div class="d-flex flex-wrap gap-2">
-              <button *ngIf="!conductorDetalle.vehiculoAsignadoId && conductorDetalle.estado === 'ACTIVO'" class="btn btn-outline-info text-nowrap" (click)="abrirAsignacion(conductorDetalle)">
+              <button *ngIf="!conductorDetalle.vehiculoAsignadoId && conductorDetalle.estado === 'ACTIVO'"
+                class="btn btn-outline-info text-nowrap" (click)="abrirAsignacion(conductorDetalle)">
                 <i class="bi bi-link-45deg"></i> Asignar Unidad
               </button>
-              <button *ngIf="conductorDetalle.vehiculoAsignadoId" class="btn btn-outline-warning text-nowrap" 
-                      [disabled]="procesandoId === conductorDetalle.id"
-                      (click)="revocarAsignacion(conductorDetalle)">
-                <span *ngIf="procesandoId === conductorDetalle.id" class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+              <button *ngIf="conductorDetalle.vehiculoAsignadoId" class="btn btn-outline-warning text-nowrap"
+                [disabled]="procesandoId === conductorDetalle.id" (click)="revocarAsignacion(conductorDetalle)">
+                <span *ngIf="procesandoId === conductorDetalle.id" class="spinner-border spinner-border-sm"
+                  role="status" aria-hidden="true"></span>
                 <i *ngIf="procesandoId !== conductorDetalle.id" class="bi bi-x-circle"></i> Desvincular Unidad
               </button>
-              <button *ngIf="conductorDetalle.estado === 'ACTIVO'" class="btn btn-outline-danger text-nowrap" 
-                      [disabled]="procesandoId === conductorDetalle.id"
-                      (click)="desactivarUsuario(conductorDetalle.id, conductorDetalle.nombre)">
-                <span *ngIf="procesandoId === conductorDetalle.id" class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+              <button *ngIf="conductorDetalle.estado === 'ACTIVO'" class="btn btn-outline-danger text-nowrap"
+                [disabled]="procesandoId === conductorDetalle.id"
+                (click)="desactivarUsuario(conductorDetalle.id, conductorDetalle.nombre)">
+                <span *ngIf="procesandoId === conductorDetalle.id" class="spinner-border spinner-border-sm"
+                  role="status" aria-hidden="true"></span>
                 <i *ngIf="procesandoId !== conductorDetalle.id" class="bi bi-person-x"></i> Desactivar
               </button>
-              <button *ngIf="conductorDetalle.estado === 'INACTIVO'" class="btn btn-outline-success text-nowrap" 
-                      [disabled]="procesandoId === conductorDetalle.id"
-                      (click)="activarUsuario(conductorDetalle.id, conductorDetalle.nombre)">
-                <span *ngIf="procesandoId === conductorDetalle.id" class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+              <button *ngIf="conductorDetalle.estado === 'INACTIVO'" class="btn btn-outline-success text-nowrap"
+                [disabled]="procesandoId === conductorDetalle.id"
+                (click)="activarUsuario(conductorDetalle.id, conductorDetalle.nombre)">
+                <span *ngIf="procesandoId === conductorDetalle.id" class="spinner-border spinner-border-sm"
+                  role="status" aria-hidden="true"></span>
                 <i *ngIf="procesandoId !== conductorDetalle.id" class="bi bi-person-check"></i> Activar
               </button>
-              <button *ngIf="authService.esAdmin()" class="btn btn-outline-warning text-nowrap" 
-                      [disabled]="procesandoId === conductorDetalle.id"
-                      (click)="restablecerCredenciales(conductorDetalle.id, conductorDetalle.nombre)">
-                <span *ngIf="procesandoId === conductorDetalle.id" class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+              <button *ngIf="authService.esAdmin()" class="btn btn-outline-warning text-nowrap"
+                [disabled]="procesandoId === conductorDetalle.id"
+                (click)="restablecerCredenciales(conductorDetalle.id, conductorDetalle.nombre)">
+                <span *ngIf="procesandoId === conductorDetalle.id" class="spinner-border spinner-border-sm"
+                  role="status" aria-hidden="true"></span>
                 <i *ngIf="procesandoId !== conductorDetalle.id" class="bi bi-key"></i> Restablecer Credenciales
               </button>
             </div>
@@ -202,12 +218,19 @@
 
           <div class="mb-4">
             <label class="form-label text-custom-muted small">Seleccione la Unidad de la Flota</label>
-            <select class="form-select bg-dark text-white border-custom" [(ngModel)]="vehiculoSeleccionadoId">
-              <option [value]="null" disabled selected>Elija una unidad de la lista...</option>
-              <option *ngFor="let v of vehiculos" [value]="v.id">
-                {{ v.placa }} - {{ v.identificador }} ({{ v.estado }})
-              </option>
-            </select>
+                <select class="form-select bg-dark text-white border-custom" [(ngModel)]="vehiculoSeleccionadoId"
+                  [disabled]="cargandoDisponibles">
+                  <option [ngValue]="null" disabled selected>
+                    {{ cargandoDisponibles ? 'Cargando unidades disponibles...' : 'Elija una unidad de la lista...' }}
+                  </option>
+                  <option *ngFor="let v of vehiculosDisponibles" [ngValue]="v.id">
+                    {{ v.placa }} - {{ v.identificador }} ({{ v.estado }})
+                  </option>
+                </select>
+                <small *ngIf="!cargandoDisponibles && vehiculosDisponibles.length === 0"
+                  class="text-warning d-block mt-2">
+                  <i class="bi bi-exclamation-triangle me-1"></i> No hay vehículos operativos sin asignar disponibles.
+                </small>
           </div>
 
           <!-- Mensaje de confirmación o error -->
@@ -218,9 +241,12 @@
         </div>
 
         <div class="modal-footer border-custom">
-          <button type="button" class="btn btn-secondary" (click)="cerrarAsignacion()" [disabled]="procesandoAsignacion">Cancelar</button>
-          <button type="button" class="btn btn-primary fw-bold" (click)="confirmarAsignacion()" [disabled]="procesandoAsignacion">
-            <span *ngIf="procesandoAsignacion" class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+          <button type="button" class="btn btn-secondary" (click)="cerrarAsignacion()"
+            [disabled]="procesandoAsignacion">Cancelar</button>
+          <button type="button" class="btn btn-primary fw-bold" (click)="confirmarAsignacion()"
+            [disabled]="procesandoAsignacion">
+            <span *ngIf="procesandoAsignacion" class="spinner-border spinner-border-sm me-1" role="status"
+              aria-hidden="true"></span>
             <span *ngIf="procesandoAsignacion">Asignando...</span>
             <span *ngIf="!procesandoAsignacion">Guardar Asignación</span>
           </button>

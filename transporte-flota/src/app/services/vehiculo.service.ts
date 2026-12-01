@@ -23,6 +23,11 @@ export class VehiculoService {
     return this.http.get<any>(url);
   }
 
+  // GET: Obtener todos los vehículos operativos y sin asignar (sin paginación)
+  obtenerVehiculosDisponibles(): Observable<Vehiculo[]> {
+    return this.http.get<Vehiculo[]>(`${this.apiUrl}/disponibles`);
+  }
+
   // GET: Obtener un vehículo por su ID (Opcional, pero muy útil para editar)
   obtenerVehiculoPorId(id: number): Observable<Vehiculo> {
     return this.http.get<Vehiculo>(`${this.apiUrl}/${id}`);
