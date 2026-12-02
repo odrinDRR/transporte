@@ -10,6 +10,7 @@ import { DependenciaService, Dependencia } from '../../services/dependencia.serv
 import { ModalService } from '../../core/services/modal.service';
 import { Vehiculo, Conductor, FotosFichaTecnica } from '../../core/models/fleet.models';
 
+
 @Component({
   selector: 'app-flota',
   templateUrl: './flota.component.html',
@@ -17,9 +18,23 @@ import { Vehiculo, Conductor, FotosFichaTecnica } from '../../core/models/fleet.
 })
 export class FlotaComponent implements OnInit {
 
+onFiltroVinChange(valor: string): void {
+  this.filtroVin = (valor || '')
+    .replace(/[^a-zA-Z0-9]/g, '')
+    .toUpperCase()
+    .slice(0, 17);
+}
+
+onFiltroPlacaChange(valor: string): void {
+  this.filtroPlaca = (valor || '')
+    .replace(/[^a-zA-Z0-9]/g, '')   // quita espacios, tildes, símbolos, guiones
+    .toUpperCase()                   // fuerza mayúsculas
+    .slice(0, 7);  } 
+
   sidebarAbierto = false;
 
   listaDependencias: Dependencia[] = [];
+filtroVin: any;
   
   get originUrl(): string {
     return window.location.origin;
@@ -132,14 +147,14 @@ export class FlotaComponent implements OnInit {
 
   limpiarFiltrosFlota(): void {
     this.filtroPlaca = '';
-    this.filtroConductor = '';
+    this.filtroVin = '';
     this.buscarFlotaManual();
   }
 
   // --- MÉTODOS HTTP (CONEXIÓN A SPRING BOOT) ---
   cargarDatosBackend(): void {
     this.cargandoVehiculos = true;
-    this.vehiculoService.obtenerVehiculos(this.currentPage, this.pageSize, this.filtroPlaca, this.filtroConductor).subscribe({
+    this.vehiculoService.obtenerVehiculos(this.currentPage, this.pageSize, this.filtroPlaca, this.filtroVin).subscribe({
       next: (res) => {
         this.totalPages = res.totalPages;
         this.totalElements = res.totalElements;
@@ -386,20 +401,20 @@ export class FlotaComponent implements OnInit {
     return true;
   }
   
-  validarKilometraje(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    let valor = parseInt(input.value, 10);
+validarKilometraje(event: Event): void {
+  const input = event.target as HTMLInputElement;
+  let valor = parseInt(input.value, 10);
 
-    if (isNaN(valor) || valor < 0) {
-      this.nuevoVehiculo.kilometraje = undefined;
-      input.value = '';
-    } else if (valor > 400000) {
-      this.nuevoVehiculo.kilometraje = 400000;
-      input.value = '400000';
-    } else {
-      this.nuevoVehiculo.kilometraje = valor;
-    }
+  if (isNaN(valor) || valor < 0) {
+    this.nuevoVehiculo.kilometraje = undefined;
+    input.value = '';
+  } else if (valor > 1000000) {              // ← ✅
+    this.nuevoVehiculo.kilometraje = 1000000;
+    input.value = '1000000';
+  } else {
+    this.nuevoVehiculo.kilometraje = valor;
   }
+}
 
   // ==========================================
   // MANEJO DE ARCHIVOS (Ficha Técnica)

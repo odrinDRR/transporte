@@ -54,6 +54,7 @@ export class AuditoriaComponent {
     this.faseAuditoria = 'COMPARACION';
   }
 
+inspeccionAuditor: any;
   hayDiscrepancia(campo: string): boolean {
     if (!this.inspeccionActiva || !this.inspeccionAuditor) return false;
     return String(this.inspeccionActiva[campo]) !== String(this.inspeccionAuditor[campo]);
