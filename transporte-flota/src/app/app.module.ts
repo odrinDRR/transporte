@@ -3,6 +3,7 @@ import { BrowserModule } from '@angular/platform-browser';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { AuthInterceptor } from './services/auth.interceptor';
+import { HtmlDecodeInterceptor } from './services/html-decode.interceptor';
 
 import { AppComponent } from './app.component';
 import { FlotaComponent } from './modules/flota/flota.component';
@@ -54,7 +55,8 @@ import { ConfigurarSeguridadComponent } from './modules/configurar-seguridad/con
     HttpClientModule
   ],
   providers: [
-    { provide: HTTP_INTERCEPTORS, useClass: AuthInterceptor, multi: true }
+    { provide: HTTP_INTERCEPTORS, useClass: AuthInterceptor, multi: true },
+    { provide: HTTP_INTERCEPTORS, useClass: HtmlDecodeInterceptor, multi: true }
   ],
   bootstrap: [AppComponent]
 })
