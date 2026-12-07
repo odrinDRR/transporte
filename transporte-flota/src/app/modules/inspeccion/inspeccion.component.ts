@@ -2,7 +2,6 @@ import { Component, ElementRef, ViewChild, AfterViewInit, Input, Output, EventEm
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
 import { ModalService } from '../../core/services/modal.service';
-import { VehiculoService } from '../../services/vehiculo.service';
 
 export interface InspeccionLivianoDanoDTO {
   codigoDano: number;
@@ -162,7 +161,6 @@ export class InspeccionComponent implements AfterViewInit, OnChanges {
 
   constructor(
     private http: HttpClient,
-    private vehiculoService: VehiculoService,
     private modalService: ModalService
   ) {}
 
@@ -190,72 +188,74 @@ export class InspeccionComponent implements AfterViewInit, OnChanges {
 
   // --- PASO 1: VALIDAR CÉDULA O FICHA ---
   verificarCedula(): void {
-    if(!this.cedulaInput) return;
+    const term = (this.cedulaInput || '').trim();
+    if (!term) return;
     this.verificando = true;
-    
-    this.http.get<any[]>(`${environment.apiUrl}/usuarios`).subscribe({
-      next: (usuarios) => {
-        const term = this.cedulaInput.trim().toLowerCase();
-        const usuarioActual = usuarios.find(u => 
-          u.cargo === 'CONDUCTOR' && 
-          u.estado !== 'PENDIENTE' &&
-          (
-            (u.cedula && u.cedula.toLowerCase() === term) ||
-            (u.ficha && u.ficha.toLowerCase() === term) ||
-            (u.licencia && u.licencia.toLowerCase() === term)
-          )
-        );
 
-        if (usuarioActual) {
-          this.vehiculoService.obtenerVehiculos().subscribe({
-            next: (res) => {
-              const vehs = res.content || res;
-              this.vehiculoActual = vehs.find((v: any) => v.conductorId === usuarioActual.id) || null;
-              
-              if (this.vehiculoActual) {
-                this.nombreConductorActual = usuarioActual.nombre;
-                this.conductorActual = {
-                  id: usuarioActual.id,
-                  nombre: usuarioActual.nombre + ' ' + usuarioActual.apellido,
-                  cedula: usuarioActual.cedula,
-                  fichaNumerica: usuarioActual.ficha || usuarioActual.licencia || 'Sin ficha',
-                  vehiculoAsignadoId: this.vehiculoActual.id
-                };
+    this.http
+      .get<any>(`${environment.apiUrl}/inspecciones-livianos/validar-conductor`, {
+        params: { termino: term }
+      })
+      .subscribe({
+        next: (res) => {
+          this.vehiculoActual = res?.vehiculo || null;
 
-                this.dto.vehiculoId = Number(this.vehiculoActual.id);
-                this.dto.usuarioId = usuarioActual.id;
-                // NO pre-cargar nombres en firmas — el usuario debe escribirlos manualmente
-                this.dto.inspectorNombre = '';
-                this.dto.entregaNombre = '';
-                
-                // Jump straight to the form (Nuevo flujo)
-                this.tipoInspeccionActual = this.operacionSeleccionada === 'LLEGADA' ? 'CIERRE' : 'INICIO';
-                this.dto.tipoInspeccion = this.tipoInspeccionActual;
-                this.dto.operacion = this.operacionSeleccionada;
-                if (this.operacionSeleccionada === 'GENERAL') {
-                   this.dto.motivo = 'RUTINARIO';
-                }
-                
-                // Actualizar tipoVehiculo local, tipo de gráfico y enviarlo al backend
-                this.vehiculoActual.tipoVehiculo = this.vehiculoSeleccionadoUI;
-                this.dto.tipoVehiculo = this.vehiculoSeleccionadoUI;
-                
-                this.fasePrincipal = 'FORMULARIO';
-                this.etapaActual = 1;
-              } else {
-                this.modalService.showAlert('El conductor fue encontrado pero no tiene un vehículo asignado.', 'Sin vehículo', 'warning');
-              }
-              this.verificando = false;
-            },
-            error: () => { this.modalService.showAlert('Error al verificar los vehículos.', 'Error', 'error'); this.verificando = false; }
-          });
-        } else {
-          this.modalService.showAlert('Conductor no encontrado. Verifica la cédula o ficha ingresada.', 'No Encontrado', 'warning');
+          if (this.vehiculoActual) {
+            this.nombreConductorActual = res.nombre;
+            this.conductorActual = {
+              id: res.id,
+              nombre: `${res.nombre} ${res.apellido || ''}`.trim(),
+              cedula: res.cedula,
+              fichaNumerica: res.ficha || 'Sin ficha',
+              vehiculoAsignadoId: this.vehiculoActual.id
+            };
+
+            this.dto.vehiculoId = Number(this.vehiculoActual.id);
+            this.dto.usuarioId = res.id;
+            // NO pre-cargar nombres en firmas — el usuario debe escribirlos manualmente
+            this.dto.inspectorNombre = '';
+            this.dto.entregaNombre = '';
+
+            // Jump straight to the form (Nuevo flujo)
+            this.tipoInspeccionActual = this.operacionSeleccionada === 'LLEGADA' ? 'CIERRE' : 'INICIO';
+            this.dto.tipoInspeccion = this.tipoInspeccionActual;
+            this.dto.operacion = this.operacionSeleccionada;
+            if (this.operacionSeleccionada === 'GENERAL') {
+              this.dto.motivo = 'RUTINARIO';
+            }
+
+            // Actualizar tipoVehiculo local, tipo de gráfico y enviarlo al backend
+            this.vehiculoActual.tipoVehiculo = this.vehiculoSeleccionadoUI;
+            this.dto.tipoVehiculo = this.vehiculoSeleccionadoUI;
+
+            this.fasePrincipal = 'FORMULARIO';
+            this.etapaActual = 1;
+          } else {
+            this.modalService.showAlert(
+              'El conductor fue encontrado pero no tiene un vehículo asignado.',
+              'Sin vehículo',
+              'warning'
+            );
+          }
+          this.verificando = false;
+        },
+        error: (err) => {
+          if (err.status === 404) {
+            this.modalService.showAlert(
+              'Conductor no encontrado. Verifica la cédula o ficha ingresada.',
+              'No Encontrado',
+              'warning'
+            );
+          } else {
+            this.modalService.showAlert(
+              'Error al verificar el conductor en el servidor.',
+              'Error',
+              'error'
+            );
+          }
           this.verificando = false;
         }
-      },
-      error: () => { this.modalService.showAlert('Error al verificar el conductor en el servidor.', 'Error', 'error'); this.verificando = false; }
-    });
+      });
   }
 
   // --- NUEVOS MÉTODOS DE FLUJO ---
