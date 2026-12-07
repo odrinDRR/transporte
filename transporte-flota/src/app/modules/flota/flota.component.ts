@@ -34,7 +34,7 @@ onFiltroPlacaChange(valor: string): void {
   sidebarAbierto = false;
 
   listaDependencias: Dependencia[] = [];
-filtroVin: any;
+  filtroVin: string = '';
   
   get originUrl(): string {
     return window.location.origin;
@@ -138,7 +138,6 @@ filtroVin: any;
   cargandoConductores = false;
 
   filtroPlaca: string = '';
-  filtroConductor: string = '';
 
   buscarFlotaManual(): void {
     this.currentPage = 0;
@@ -154,7 +153,7 @@ filtroVin: any;
   // --- MÉTODOS HTTP (CONEXIÓN A SPRING BOOT) ---
   cargarDatosBackend(): void {
     this.cargandoVehiculos = true;
-    this.vehiculoService.obtenerVehiculos(this.currentPage, this.pageSize, this.filtroPlaca, this.filtroVin).subscribe({
+    this.vehiculoService.obtenerVehiculos(this.currentPage, this.pageSize, this.filtroPlaca, '', this.filtroVin).subscribe({
       next: (res) => {
         this.totalPages = res.totalPages;
         this.totalElements = res.totalElements;

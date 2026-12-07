@@ -19,7 +19,6 @@ export interface FotosFichaTecnica {
   vistaNumeroBien?: string;
   [key: string]: string | undefined; // Permite indexación dinámica segura
 }
-telefono: any;
 
 // Declaración única y consolidada de Vehiculo
 export interface Vehiculo {

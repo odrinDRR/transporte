@@ -16,10 +16,11 @@ export class VehiculoService {
   constructor(private http: HttpClient) { }
 
   // GET: Obtener todos los vehículos con filtros
-  obtenerVehiculos(page: number = 0, size: number = 10, placa: string = '', conductorNombre: string = ''): Observable<any> {
+  obtenerVehiculos(page: number = 0, size: number = 10, placa: string = '', conductorNombre: string = '', vin: string = ''): Observable<any> {
     let url = `${this.apiUrl}?page=${page}&size=${size}`;
     if (placa) url += `&placa=${encodeURIComponent(placa)}`;
     if (conductorNombre) url += `&conductorNombre=${encodeURIComponent(conductorNombre)}`;
+    if (vin) url += `&vin=${encodeURIComponent(vin)}`;
     return this.http.get<any>(url);
   }
 
