@@ -46,6 +46,10 @@ export class HtmlDecodeInterceptor implements HttpInterceptor {
   }
 
   private decodeValue(value: any): any {
+    if (value == null) {
+      return value;
+    }
+
     if (typeof value === 'string') {
       return value.includes('&')
         ? value.replace(ENTITY_PATTERN, match => HTML_ENTITIES[match] ?? match)
